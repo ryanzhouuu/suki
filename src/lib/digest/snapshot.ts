@@ -64,22 +64,27 @@ async function generateSnapshot(
       createdAt: row.created_at,
     })),
   );
-  const { error: insertError } = await supabase.from("weekly_digests").upsert(
-    {
-      user_id: userId,
-      week_start: window.weekStart,
-      week_end: window.weekEnd,
-      timezone: window.timezone,
-      content_version: summary.version,
-      summary: summary as unknown as Json,
-    },
-    { onConflict: "user_id,week_start", ignoreDuplicates: true },
-  );
-  if (insertError) throw insertError;
-
-  const snapshot = await loadSnapshot(userId, window.weekStart);
-  if (!snapshot) throw new Error("Weekly digest snapshot was not persisted");
-  return snapshot;
+  // Take the row from the write itself. Re-reading it would repeat
+  // loadSnapshot's GET, which Next memoizes per render and answers with the
+  // earlier "no row" response. A concurrent first visit merges the same
+  // summary; viewed_at and dismissed_at are not touched.
+  const { data, error: writeError } = await supabase
+    .from("weekly_digests")
+    .upsert(
+      {
+        user_id: userId,
+        week_start: window.weekStart,
+        week_end: window.weekEnd,
+        timezone: window.timezone,
+        content_version: summary.version,
+        summary: summary as unknown as Json,
+      },
+      { onConflict: "user_id,week_start" },
+    )
+    .select("*")
+    .single();
+  if (writeError) throw writeError;
+  return { ...data, summary };
 }
 
 export async function getOrCreateLatestDigest(
