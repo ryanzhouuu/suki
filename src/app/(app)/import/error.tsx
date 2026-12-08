@@ -4,15 +4,15 @@ import { RouteError } from "@/components/ui/route-error";
 
 export default function ImportError({
   error,
-  unstable_retry,
+  retry,
 }: {
   error: Error & { digest?: string };
-  unstable_retry: () => void;
+  retry: () => void;
 }) {
   return (
     <RouteError
       error={error}
-      unstable_retry={unstable_retry}
+      retry={retry}
       title="Import status couldn’t be loaded"
       description="We couldn’t safely check your current import. Try again before starting another import."
       links={[

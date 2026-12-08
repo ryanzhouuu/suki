@@ -4,15 +4,15 @@ import { RouteError } from "@/components/ui/route-error";
 
 export default function LibraryError({
   error,
-  unstable_retry,
+  retry,
 }: {
   error: Error & { digest?: string };
-  unstable_retry: () => void;
+  retry: () => void;
 }) {
   return (
     <RouteError
       error={error}
-      unstable_retry={unstable_retry}
+      retry={retry}
       title="Your library couldn’t be loaded"
       description="Your library data is still safe. Try loading it again, or import a list while you wait."
       links={[
