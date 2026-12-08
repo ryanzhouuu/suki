@@ -1,8 +1,9 @@
-import { Suspense } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { WeeklyDigestCard } from "@/components/digest/weekly-digest-card";
 import { AsyncSectionUnavailable } from "@/components/ui/async-section";
 import { RouteSkeleton } from "@/components/ui/route-skeleton";
+import { SectionBoundary } from "@/components/ui/section-boundary";
 import {
   AiringTracker,
   AiringTrackerSkeleton,
@@ -156,6 +157,15 @@ async function InactivityReviewSection({ userId }: { userId: string }) {
   return <InactivityReviewCard prompts={prompts} />;
 }
 
+/** One home section: streams on its own and fails on its own, so a broken card never takes the page to home/error.tsx. */
+function Section({ fallback, children }: { fallback: ReactNode; children: ReactNode }) {
+  return (
+    <SectionBoundary>
+      <Suspense fallback={fallback}>{children}</Suspense>
+    </SectionBoundary>
+  );
+}
+
 export default async function HomePage() {
   const { user, profile } = await requireProfile();
   const watching = await getUserLibraryEntries(user.id, "watching");
@@ -166,33 +176,35 @@ export default async function HomePage() {
       {shows.length > 0 ? (
         <HomeHero shows={shows} trending={null} />
       ) : (
-        <Suspense fallback={<HomeHeroFallback />}>
-          <HomeTrendingHero />
-        </Suspense>
+        <SectionBoundary fallback={<HomeHero shows={[]} trending={null} />}>
+          <Suspense fallback={<HomeHeroFallback />}>
+            <HomeTrendingHero />
+          </Suspense>
+        </SectionBoundary>
       )}
 
       <div className="mx-auto w-full max-w-7xl space-y-12 px-4 py-10 sm:space-y-16 sm:px-6 sm:py-14 lg:px-8">
         <InProgressList entries={watching} />
 
-        <Suspense fallback={null}>
+        <Section fallback={null}>
           <WeeklyDigestSection userId={user.id} timezone={profile.timezone} />
-        </Suspense>
+        </Section>
 
-        <Suspense fallback={null}>
+        <Section fallback={null}>
           <InactivityReviewSection userId={user.id} />
-        </Suspense>
+        </Section>
 
-        <Suspense fallback={<AiringTrackerSkeleton />}>
+        <Section fallback={<AiringTrackerSkeleton />}>
           <AiringTracker userId={user.id} />
-        </Suspense>
+        </Section>
 
-        <Suspense fallback={null}>
+        <Section fallback={null}>
           <RecommendationsPreview userId={user.id} />
-        </Suspense>
+        </Section>
 
         <div className="space-y-10">
           <p className="credit-line">Across AniList</p>
-          <Suspense fallback={<DiscoverRowSkeleton />}>
+          <Section fallback={<DiscoverRowSkeleton />}>
             <DiscoverRowSection
               delay="60ms"
               operation="load_discover_trending"
@@ -200,36 +212,36 @@ export default async function HomePage() {
               load={getTrendingAnime}
               ranked
             />
-          </Suspense>
-          <Suspense fallback={<DiscoverRowSkeleton />}>
+          </Section>
+          <Section fallback={<DiscoverRowSkeleton />}>
             <DiscoverRowSection
               delay="120ms"
               operation="load_discover_latest"
               title="Latest"
               load={getLatestAnime}
             />
-          </Suspense>
-          <Suspense fallback={<DiscoverRowSkeleton />}>
+          </Section>
+          <Section fallback={<DiscoverRowSkeleton />}>
             <DiscoverRowSection
               delay="180ms"
               operation="load_discover_popular"
               title="Popular"
               load={getPopularAnime}
             />
-          </Suspense>
+          </Section>
         </div>
 
-        <Suspense fallback={null}>
+        <Section fallback={null}>
           <RankingSection userId={user.id} />
-        </Suspense>
+        </Section>
 
-        <Suspense fallback={null}>
+        <Section fallback={null}>
           <WatchlistSection userId={user.id} />
-        </Suspense>
+        </Section>
 
-        <Suspense fallback={null}>
+        <Section fallback={null}>
           <FriendActivityTeaser userId={user.id} />
-        </Suspense>
+        </Section>
       </div>
     </div>
   );
