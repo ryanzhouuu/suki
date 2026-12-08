@@ -15,17 +15,17 @@ describe("AnimeDetailError", () => {
   afterEach(cleanup);
 
   it("renders a retry affordance", () => {
-    render(<AnimeDetailError error={new Error("boom")} reset={() => {}} />);
+    render(<AnimeDetailError error={new Error("boom")} retry={() => {}} />);
     screen.getByRole("button", { name: "Try again" });
     screen.getByText("Couldn't load this anime");
   });
 
-  it("calls reset() when the retry button is clicked", () => {
-    let resetCalls = 0;
+  it("calls retry() when the retry button is clicked", () => {
+    let retryCalls = 0;
     render(
-      <AnimeDetailError error={new Error("boom")} reset={() => { resetCalls++; }} />,
+      <AnimeDetailError error={new Error("boom")} retry={() => { retryCalls++; }} />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-    assert.equal(resetCalls, 1);
+    assert.equal(retryCalls, 1);
   });
 });

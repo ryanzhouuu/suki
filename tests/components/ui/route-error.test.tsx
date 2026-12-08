@@ -16,7 +16,7 @@ describe("RouteError", () => {
       <RouteError
         error={error}
         links={[{ href: "/home", label: "Go home" }]}
-        unstable_retry={() => {}}
+        retry={() => {}}
       />,
     );
 
@@ -27,12 +27,12 @@ describe("RouteError", () => {
     assert.equal(screen.getByRole("link", { name: "Go home" }).getAttribute("href"), "/home");
   });
 
-  it("calls unstable_retry exactly once per click", () => {
+  it("calls retry exactly once per click", () => {
     let retryCalls = 0;
     render(
       <RouteError
         error={new Error("boom")}
-        unstable_retry={() => {
+        retry={() => {
           retryCalls += 1;
         }}
       />,

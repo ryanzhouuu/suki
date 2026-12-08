@@ -4,15 +4,15 @@ import { RouteError } from "@/components/ui/route-error";
 
 export default function DigestError({
   error,
-  unstable_retry,
+  retry,
 }: {
   error: Error & { digest?: string };
-  unstable_retry: () => void;
+  retry: () => void;
 }) {
   return (
     <RouteError
       error={error}
-      unstable_retry={unstable_retry}
+      retry={retry}
       title="Your weekly recap is temporarily unavailable"
       description="We couldn’t load the stable recap. Try again, or return home."
       links={[{ href: "/home", label: "Go home" }]}

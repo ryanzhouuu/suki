@@ -15,7 +15,7 @@ type RouteErrorProps = {
   error: Error & { digest?: string };
   links?: RouteErrorLink[];
   title?: string;
-  unstable_retry: () => void;
+  retry: () => void;
 };
 
 export function RouteError({
@@ -23,7 +23,7 @@ export function RouteError({
   error,
   links = [],
   title = "Something went wrong",
-  unstable_retry,
+  retry,
 }: RouteErrorProps) {
   const [isPending, startTransition] = useTransition();
 
@@ -44,7 +44,7 @@ export function RouteError({
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <Button
             disabled={isPending}
-            onClick={() => startTransition(unstable_retry)}
+            onClick={() => startTransition(retry)}
             type="button"
           >
             {isPending ? "Retrying…" : "Try again"}

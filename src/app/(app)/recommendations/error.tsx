@@ -4,15 +4,15 @@ import { RouteError } from "@/components/ui/route-error";
 
 export default function RecommendationsError({
   error,
-  unstable_retry,
+  retry,
 }: {
   error: Error & { digest?: string };
-  unstable_retry: () => void;
+  retry: () => void;
 }) {
   return (
     <RouteError
       error={error}
-      unstable_retry={unstable_retry}
+      retry={retry}
       title="Recommendations are temporarily unavailable"
       description="We couldn’t load your recommendations. Try again, or browse your library for now."
       links={[

@@ -6,13 +6,13 @@ import Link from "next/link";
  * Route error boundary for the anime detail page. A genuine "not found" is
  * rendered by `notFound()` (Next's not-found boundary) and never reaches here;
  * this handles transient failures (rate limit / network / DB), offering a
- * retry that re-renders the segment without a full reload.
+ * retry that re-fetches and re-renders the segment without a full reload.
  */
 export default function AnimeDetailError({
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   return (
     <div className="mx-auto flex min-h-[60svh] max-w-md flex-col items-center justify-center gap-4 px-4 text-center">
@@ -26,7 +26,7 @@ export default function AnimeDetailError({
       <div className="mt-2 flex items-center gap-3">
         <button
           type="button"
-          onClick={reset}
+          onClick={() => retry()}
           className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
         >
           Try again
