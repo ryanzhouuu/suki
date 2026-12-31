@@ -8,6 +8,7 @@ import {
 } from "@/components/recommendations/focused-recommendation-card";
 import { RecommendationsStage } from "@/components/recommendations/recommendations-stage";
 import { nextIndexAfterDismiss } from "@/lib/recommendations/carousel";
+import { recommendationTitle } from "@/lib/recommendations/title";
 import type { RecommendationRow } from "@/lib/recommendations/types";
 
 type FocusedRecommendationsProps = {
@@ -194,8 +195,7 @@ export function FocusedRecommendations({
               <ul className="-mx-1 mt-2 flex gap-2.5 overflow-x-auto p-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
                 {visibleItems.map((row, index) => {
                   const active = index === safeIndex;
-                  const title =
-                    row.anime.english_title || row.anime.romaji_title || "Pick";
+                  const title = recommendationTitle(row);
                   const thumb =
                     recommendationArtwork(row, artwork[row.anime.anilist_id]) ??
                     row.anime.cover_image_url;

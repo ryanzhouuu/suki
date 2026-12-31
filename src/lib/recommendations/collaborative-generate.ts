@@ -6,7 +6,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 import { getVectorCandidatesForEmbedding } from "./candidates";
 import { buildCollaborativeRunInputHash } from "./collaborative-run-input-hash";
-import { rerankCollaborativeCandidates } from "./collaborative-rerank";
+import {
+  collaborativePrefsToRequestPrefs,
+  rerankCollaborativeCandidates,
+} from "./collaborative-rerank";
 import type { CollaborativeRecommendationPrefs } from "./collaborative-types";
 import {
   COLLABORATIVE_RECOMMENDATION_ALGORITHM_VERSION,
@@ -18,6 +21,7 @@ import { parseExplanationDetails } from "./explanation-details";
 import { isEmbeddingConfigured } from "./embedding-provider";
 import { buildRecommendationInsertRows } from "./persistence";
 import { sampleAdventurous } from "./sampler";
+import { collapseCandidatesToSeries } from "./series-candidates";
 import { buildTasteProfile } from "./taste-profile";
 import { upsertUserTasteEmbedding } from "./taste-embedding";
 import type { ScoredRecommendation } from "./types";
@@ -109,7 +113,10 @@ export async function generateCollaborativeRecommendations(
     getCollaborativeRecommendationExclusions(viewerId, friendUserId),
   ]);
   const queryEmbedding = averageEmbeddings(viewerEmbedding, friendEmbedding);
-  const candidates = await getVectorCandidatesForEmbedding(queryEmbedding, exclusions);
+  const candidates = await collapseCandidatesToSeries(
+    await getVectorCandidatesForEmbedding(queryEmbedding, exclusions),
+    collaborativePrefsToRequestPrefs(options.prefs),
+  );
 
   const reranked = rerankCollaborativeCandidates(
     viewerProfile,

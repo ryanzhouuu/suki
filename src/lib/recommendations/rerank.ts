@@ -123,6 +123,7 @@ export function rerankCandidates(
     return {
       anime: candidate,
       seriesId: candidate.seriesId,
+      seriesTitle: candidate.seriesTitle,
       similarityScore: candidate.similarityScore,
       rerankScore,
       finalScore,
@@ -318,6 +319,7 @@ export function buildExplanationDetails(
     matchedRequest,
     anchorTitles,
     badges,
+    ...(rec.seriesTitle ? { seriesTitle: rec.seriesTitle } : {}),
   };
 }
 

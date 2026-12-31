@@ -9,6 +9,7 @@ import {
   type DigestActionKind,
 } from "@/lib/digest/next-action";
 import { getUserRecommendations } from "@/lib/recommendations/queries";
+import { recommendationTitle } from "@/lib/recommendations/title";
 import { utcRangeForLocalDates } from "@/lib/digest/window";
 
 export async function getDigestFriendHighlights(snapshot: DigestSnapshot) {
@@ -68,7 +69,7 @@ export async function getDigestNextAction(userId: string): Promise<DigestAction>
     candidates.personal_recommendation = {
       kind: "personal_recommendation",
       href: `/anime/${personal.anime.anilist_id}`,
-      title: `Try ${personal.anime.english_title || personal.anime.romaji_title}`,
+      title: `Try ${recommendationTitle(personal)}`,
       description: "A current recommendation based on your library.",
     };
   }

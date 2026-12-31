@@ -122,6 +122,17 @@ describe("getRecommendationPoolStats", () => {
     ]);
   });
 
+  it("counts several seasons of one series once", async () => {
+    embeddedCount = 3;
+    embeddedRows = [{ anime_id: "s1" }, { anime_id: "s2" }, { anime_id: "solo" }];
+    seriesMaps = [
+      { anime_id: "s1", series_id: "show" },
+      { anime_id: "s2", series_id: "show" },
+    ];
+
+    assert.equal((await getRecommendationPoolStats("viewer")).eligibleCount, 2);
+  });
+
   it("propagates failures from each pool query", async () => {
     countError = new Error("count failed");
     await assert.rejects(getRecommendationPoolStats("viewer"), /count failed/);

@@ -77,7 +77,7 @@ export default async function RecommendationsPage() {
                   <strong className="font-semibold text-ink">
                     {pool.eligibleCount}
                   </strong>{" "}
-                  eligible match{pool.eligibleCount === 1 ? "" : "es"} right now
+                  eligible series right now
                   (up to {STORED_RECOMMENDATION_LIMIT} per refresh).
                 </p>
                 <p className="mt-2 leading-relaxed">
