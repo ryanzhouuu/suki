@@ -23,6 +23,7 @@ import {
 } from "./request-prefs";
 import { buildRecommendationInsertRows } from "./persistence";
 import { buildRunInputHash } from "./run-input-hash";
+import { collapseCandidatesToSeries } from "./series-candidates";
 import { sampleAdventurous } from "./sampler";
 import { buildTasteProfile } from "./taste-profile";
 import { upsertUserTasteEmbedding } from "./taste-embedding";
@@ -107,7 +108,10 @@ export async function generateRecommendations(
     : await getVectorCandidates(profile, exclusions);
 
   const filtered = filterCandidatesByRequest(candidates, prefs);
-  const pool = filtered.length > 0 ? filtered : candidates;
+  const pool = await collapseCandidatesToSeries(
+    filtered.length > 0 ? filtered : candidates,
+    prefs,
+  );
 
   const scored = rerankCandidates(profile, pool, prefs);
   const sampled = sampleAdventurous(

@@ -7,6 +7,7 @@ import {
 import { getDismissedAnimeIds } from "./dismissed";
 import { parseExplanationDetails } from "./explanation-details";
 import type { CollaborativeRecommendationMode } from "./collaborative-types";
+import { visibleSeriesPicks } from "./series-picks";
 import type { RecommendationRow } from "./types";
 
 type GetUserRecommendationsOptions = {
@@ -44,8 +45,10 @@ export async function getUserRecommendations(
     throw error;
   }
 
-  const dismissed = new Set(await getDismissedAnimeIds(userId));
-  const filtered = (data ?? []).filter((row) => !dismissed.has(row.anime_id));
+  const filtered = visibleSeriesPicks(
+    data ?? [],
+    await getDismissedAnimeIds(userId),
+  );
 
   const limited =
     options?.limit != null ? filtered.slice(0, options.limit) : filtered;
@@ -116,15 +119,15 @@ export async function getCollaborativeRecommendations(
 
   if (error) throw new Error(error.message);
 
-  const dismissed = new Set(await getDismissedAnimeIds(viewerId));
-  return (data ?? [])
-    .filter((row) => !dismissed.has(row.anime_id))
-    .map((row) => ({
-      ...(row as RecommendationRow),
-      parsedExplanationDetails: parseExplanationDetails(
-        row.explanation_details,
-        row.explanation,
-      ),
-      libraryEntry: null,
-    }));
+  return visibleSeriesPicks(
+    data ?? [],
+    await getDismissedAnimeIds(viewerId),
+  ).map((row) => ({
+    ...(row as RecommendationRow),
+    parsedExplanationDetails: parseExplanationDetails(
+      row.explanation_details,
+      row.explanation,
+    ),
+    libraryEntry: null,
+  }));
 }

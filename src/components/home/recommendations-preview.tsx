@@ -4,6 +4,7 @@ import { AnimePoster } from "@/components/anime/anime-poster";
 import { SectionHeading } from "@/components/home/credit-line";
 import { isEmbeddingConfigured } from "@/lib/recommendations/embedding-provider";
 import { getUserRecommendations } from "@/lib/recommendations/queries";
+import { recommendationTitle } from "@/lib/recommendations/title";
 
 type RecommendationsPreviewProps = {
   userId: string;
@@ -27,8 +28,7 @@ export async function RecommendationsPreview({
       />
       <ul className="grid gap-3 sm:grid-cols-2">
         {preview.map((row) => {
-          const title =
-            row.anime.english_title || row.anime.romaji_title || "Unknown";
+          const title = recommendationTitle(row);
           return (
             <li key={row.id}>
               <Link

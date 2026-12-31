@@ -11,6 +11,7 @@ import {
 import { addAnimeEntry } from "@/actions/library";
 import { AnimePoster } from "@/components/anime/anime-poster";
 import { Button } from "@/components/ui/button";
+import { recommendationTitle } from "@/lib/recommendations/title";
 import type { RecommendationRow } from "@/lib/recommendations/types";
 
 type RecommendationMiniCardProps = {
@@ -21,7 +22,7 @@ export function RecommendationMiniCard({ row }: RecommendationMiniCardProps) {
   const [dismissed, setDismissed] = useState(false);
   const [pending, startTransition] = useTransition();
   const anime = row.anime;
-  const title = anime.english_title || anime.romaji_title || "Unknown";
+  const title = recommendationTitle(row);
   const details = row.parsedExplanationDetails;
   const explanation = details?.primaryReason ?? row.explanation;
 

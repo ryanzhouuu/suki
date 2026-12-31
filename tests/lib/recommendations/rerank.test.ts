@@ -184,6 +184,15 @@ describe("buildExplanationDetails", () => {
     assert.ok(details.secondarySignals.length > 0);
   });
 
+  it("carries the series name only when the pick stands for a series", () => {
+    const [series, single] = rerankCandidates(baseProfile, [
+      candidate({ seriesTitle: "Titan Saga" }),
+      candidate({ seriesTitle: null }),
+    ]);
+    assert.equal(buildExplanationDetails(series, baseProfile).seriesTitle, "Titan Saga");
+    assert.equal("seriesTitle" in buildExplanationDetails(single, baseProfile), false);
+  });
+
   it("adds wildcard badge for adventurous picks", () => {
     const rec = rerankCandidates(baseProfile, [candidate()])[0];
     rec.reasonCodes = [REASON_CODES.wildcardPick];

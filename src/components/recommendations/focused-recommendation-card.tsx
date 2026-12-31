@@ -13,6 +13,7 @@ import { CreditLine } from "@/components/home/credit-line";
 import { ArtworkField, heroGhostClass, heroPrimaryClass } from "@/components/home/hero-frame";
 import { STATUS_LABELS } from "@/lib/constants";
 import type { CreditPart } from "@/lib/home/featured";
+import { recommendationTitle, startingEntryLabel } from "@/lib/recommendations/title";
 import type { RecommendationExplanationBadge, RecommendationRow } from "@/lib/recommendations/types";
 
 const BADGE_LABELS: Record<RecommendationExplanationBadge, string> = {
@@ -60,7 +61,8 @@ export function FocusedRecommendationCard({
   const [pending, startTransition] = useTransition();
   const [libraryStatus, setLibraryStatus] = useState(row.libraryEntry?.status ?? null);
   const anime = row.anime;
-  const title = anime.english_title || anime.romaji_title || "Unknown";
+  const title = recommendationTitle(row);
+  const startingEntry = startingEntryLabel(row);
   const details = row.parsedExplanationDetails;
   const explanation = details?.primaryReason ?? row.explanation;
   const secondarySignals = details?.secondarySignals ?? [];
@@ -118,6 +120,9 @@ export function FocusedRecommendationCard({
         <h2 className="mt-2 line-clamp-2 text-balance font-display text-3xl font-medium leading-[1.05] text-white sm:text-4xl lg:text-5xl">
           {title}
         </h2>
+        {startingEntry ? (
+          <p className="mt-2 line-clamp-1 text-sm text-white/70">{startingEntry}</p>
+        ) : null}
 
         {anime.genres.length > 0 ? (
           <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-sm text-white/70" aria-label="Genres">

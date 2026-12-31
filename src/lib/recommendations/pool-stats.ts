@@ -6,10 +6,11 @@ import { getRecommendationExclusions } from "./exclusions";
 export type RecommendationPoolStats = {
   embeddedCount: number;
   libraryCount: number;
+  /** Distinct series left to recommend; unmapped titles count individually. */
   eligibleCount: number;
 };
 
-/** How many embedded titles can still be recommended for this user. */
+/** How much of the embedded catalog can still be recommended for this user. */
 export async function getRecommendationPoolStats(
   userId: string,
 ): Promise<RecommendationPoolStats> {
@@ -55,17 +56,17 @@ export async function getRecommendationPoolStats(
     (maps ?? []).map((m) => [m.anime_id, m.series_id]),
   );
 
-  let eligibleCount = 0;
+  const eligible = new Set<string>();
   for (const animeId of animeIds) {
     if (excludedAnime.has(animeId)) continue;
     const seriesId = seriesByAnime.get(animeId);
     if (seriesId && excludedSeries.has(seriesId)) continue;
-    eligibleCount += 1;
+    eligible.add(seriesId ?? `anime:${animeId}`);
   }
 
   return {
     embeddedCount: embeddedCount ?? 0,
     libraryCount,
-    eligibleCount,
+    eligibleCount: eligible.size,
   };
 }

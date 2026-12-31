@@ -72,6 +72,28 @@ describe("FocusedRecommendationCard", () => {
     dismissCalls.length = 0;
   });
 
+  it("shows the series name and the entry its buttons act on", () => {
+    render(
+      <FocusedRecommendationCard
+        row={makeRow({
+          parsedExplanationDetails: {
+            primaryReason: "Because",
+            secondarySignals: [],
+            matchedGenres: [],
+            anchorTitles: [],
+            badges: [],
+            seriesTitle: "Naruto Saga",
+          },
+        })}
+        index={0}
+        total={1}
+        onDismissed={() => {}}
+      />,
+    );
+    screen.getByRole("heading", { name: "Naruto Saga" });
+    screen.getByText("Start with Naruto (2002)");
+  });
+
   it("shows the position label, title, meta, genres, and explanation", () => {
     render(
       <FocusedRecommendationCard

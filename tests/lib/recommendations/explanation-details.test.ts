@@ -21,6 +21,11 @@ describe("parseExplanationDetails", () => {
     assert.equal(parsed.badges[0], "genre_match");
   });
 
+  it("keeps a stored series title and ignores a malformed one", () => {
+    assert.equal(parseExplanationDetails({ seriesTitle: "Titan" }, "x").seriesTitle, "Titan");
+    assert.equal(parseExplanationDetails({ seriesTitle: 7 }, "x").seriesTitle, undefined);
+  });
+
   it("falls back when details are empty", () => {
     const parsed = parseExplanationDetails({}, "Fallback explanation");
     assert.equal(parsed.primaryReason, "Fallback explanation");

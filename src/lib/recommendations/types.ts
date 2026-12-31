@@ -30,6 +30,8 @@ export type TasteProfile = {
 
 export type CandidateAnime = Tables<"anime"> & {
   seriesId: string | null;
+  /** Set when this entry stands for its whole series. */
+  seriesTitle?: string | null;
   similarityScore: number;
 };
 
@@ -53,11 +55,15 @@ export type RecommendationExplanationDetails = {
   };
   anchorTitles: string[];
   badges: RecommendationExplanationBadge[];
+  /** Series name when the pick stands for a whole series. */
+  seriesTitle?: string;
 };
 
 export type ScoredRecommendation = {
   anime: Tables<"anime">;
   seriesId: string | null;
+  /** Set when this entry stands for its whole series. */
+  seriesTitle?: string | null;
   similarityScore: number;
   rerankScore: number;
   finalScore: number;

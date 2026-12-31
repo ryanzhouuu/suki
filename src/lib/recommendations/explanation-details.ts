@@ -29,6 +29,9 @@ export function parseExplanationDetails(
       badges: Array.isArray(obj.badges)
         ? (obj.badges as RecommendationExplanationDetails["badges"])
         : [],
+      ...(typeof obj.seriesTitle === "string" && obj.seriesTitle
+        ? { seriesTitle: obj.seriesTitle }
+        : {}),
     };
   }
 
